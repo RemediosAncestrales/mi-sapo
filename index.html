@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Frog</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Frog"><meta name="theme-color" content="#a6defa">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@700&family=Figtree:wght@400;500;600;700&family=Gochi+Hand&display=swap">
+<link rel="icon" type="image/png" href="logo-sapo.png"><link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="estilo.css"></head><body>
+<main id="m"></main>
+<div id="reloj" hidden><div class="w"><strong id="rt"></strong><span id="rx"></span><button class="b2" data-a="parar">Parar</button></div></div>
+<nav aria-label="Secciones"><div class="w" id="nav"></div></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>window.INSTALABLE=1;navigator.serviceWorker?.register("sw.js").catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script><script src="contenido.js"></script><script src="app.js"></script></body></html>
