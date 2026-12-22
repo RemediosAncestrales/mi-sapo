@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra sin internet
-const V='sapo-fb1a9dc1ca',LETRAS='sapo-letras-1',F=["./", "app.js", "contenido.js", "estilo.css", "logo-sapo.png", "icono-180.png", "icono-192.png", "icono-512.png", "manifest.webmanifest"],CSS='https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@700&family=Figtree:wght@400;500;600;700&family=Gochi+Hand&display=swap';
+const V='sapo-e63d8e9610',LETRAS='sapo-letras-1',F=["./", "app.js", "contenido.js", "estilo.css", "logo-sapo.png", "icono-180.png", "icono-192.png", "icono-512.png", "manifest.webmanifest"],CSS='https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@700&family=Figtree:wght@400;500;600;700&family=Gochi+Hand&display=swap';
 async function letras(){const c=await caches.open(LETRAS);if(await c.match(CSS))return;
   const r=await fetch(CSS);if(!r.ok)return;const t=await r.clone().text(),u=[...t.matchAll(/url\((https:[^)]+)\)/g)].map(x=>x[1]);
   await Promise.all(u.map(async x=>{const y=await fetch(x);if(y.ok)await c.put(x,y)}));await c.put(CSS,r)}
