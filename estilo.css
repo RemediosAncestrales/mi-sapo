@@ -131,9 +131,8 @@ dialog .acc{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}dialog .acc .b{
 .oro .pes{background:var(--cover);color:var(--cink)}.oro{box-shadow:inset 0 2px 0 var(--cover)}
 .ab{flex:1;text-align:start;padding:14px 0 14px 16px;overflow-wrap:anywhere;border-radius:inherit}.ab b{display:block;font:700 20px/1.2 "Familjen Grotesk",Figtree,sans-serif}.ab .s{display:block;margin-top:5px;line-height:1.4}.ab .bar{display:block;margin:10px 0 2px;height:8px}
 .fo>.s{flex:none;max-width:70px;text-align:center;line-height:1.25}
-.fis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;margin-top:26px}
-.fis button{position:relative;background:var(--card);border-radius:0 12px 12px 12px;padding:14px;text-align:start;min-height:96px;display:flex;flex-direction:column;gap:6px;line-height:1.25;overflow-wrap:anywhere}
-.fis button::before{content:"";position:absolute;bottom:calc(100% - 1px);left:0;width:46%;height:11px;background:var(--card);border-radius:8px 8px 0 0}
-.fis span{color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fis{border-bottom:1px solid var(--line)}
+.fis button{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 0;min-height:64px;border-top:1px solid var(--line);overflow-wrap:anywhere}.fis button>span{flex:1}.fis .s{display:block;margin-top:2px}
+.fis svg{flex:none;width:22px;fill:none;stroke:var(--soft);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 0}.nums div{border-top:3px solid var(--acc);padding-top:8px}.nums dd{margin:0;font:700 28px/1.1 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums}.nums dt{color:var(--soft);font-size:14.5px;line-height:1.25;margin-top:3px}
 .pa .row.sp{flex-wrap:nowrap}.pa .row.sp .b2{flex:none}.pa .fo{margin-top:40px}

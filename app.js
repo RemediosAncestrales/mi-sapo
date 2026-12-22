@@ -105,12 +105,12 @@ let tab='hoy',dia=0,salto=0,filtro='todas',vista='metas',cok=null,tm,sel=hoy(),m
 const HUB=[['recordar','Recordatorios'],['preguntas','Preguntas'],['frases','Frases'],['libro','Libros']],enHub=t=>HUB.some(x=>x[0]===t);
 // Cada cosa se abre en su propia carpeta: la ruta es sección/carpeta, por ejemplo metas/m-ab12
 let car='',pila=[];const alto={},ruta=()=>tab+(car?'/'+car:'');
-const NOM={hoy:'Hoy','hoy/habitos':'Hábitos de hoy',agenda:'Calendario',metas:'Metas y objetivos',habitos:'Mis hábitos',mente:'Mente',preguntas:'Preguntas',recordar:'Recordatorios',frases:'Frases'};
+const NOM={hoy:'Hoy',agenda:'Calendario',metas:'Metas y objetivos',habitos:'Mis hábitos',mente:'Mente',preguntas:'Preguntas',recordar:'Recordatorios',frases:'Frases'};
 const padre=()=>car?(tab==='libro'?'mente':tab):enHub(tab)?'mente':'hoy';
 const banda=(t,b='',lab='')=>{const sub=car||enHub(tab),a=pila[pila.length-1]||padre();return `<div class="band"><div class="w">${sub?`<button class="volver" data-a="volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${NOM[a]||'Volver'}</button>`:''}${lab?`<p class="lab" style="margin-bottom:6px">${h(lab)}</p>`:''}<h1>${h(t)}</h1>${b?`<p style="margin-top:8px;overflow-wrap:anywhere">${b}</p>`:''}</div></div>`};
 // Carpeta de algo anotado: pestaña, título y resumen. ck es el botón para marcar sin abrirla
 const carpeta=(rt,pes,t,sub='',{pct,ck='',oro}={})=>`<article class="fo ${oro?'oro':''}"><span class="pes">${h(pes)}</span><button class="ab" data-a="abrir" data-id="${rt}"><b>${h(t)}</b>${sub?`<span class="s">${sub}</span>`:''}${pct==null?'':`<span class="bar"><i style="width:${Math.min(100,pct)}%"></i></span>`}</button>${ck}</article>`;
-const fichas=l=>`<div class="fis">${l.filter(Boolean).map(([rt,t,sub,a])=>`<button data-a="${a||'abrir'}" data-id="${rt}"><b>${t}</b><span>${sub}</span></button>`).join('')}</div>`;
+const fichas=l=>`<div class="fis">${l.filter(Boolean).map(([rt,t,sub,a])=>`<button data-a="${a||'abrir'}" data-id="${rt}"><span><b>${t}</b><span class="s">${sub}</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}</div>`;
 const parte=(t,c,x='')=>`<section class="pa"><div class="row sp"><h2>${t}</h2>${x}</div>${c}</section>`;
 const datos=l=>`<dl class="nums">${l.map(([n,t])=>`<div><dd>${n}</dd><dt>${t}</dt></div>`).join('')}</dl>`;
 const verNotas=(c,id,x,ay)=>parte('Mis notas',(x.notas||[]).slice().reverse().map(n=>`<div class="it"><button class="x" data-a="nota" data-id="${c}/${id}/${n.id}"><span class="s">${h(lindo(n.f))}</span><br><span style="white-space:pre-line">${h(n.t)}</span></button></div>`).join('')||`<p class="s">${ay}</p>`,`<button class="b2" data-a="nota" data-id="${c}/${id}/">Escribir</button>`);
@@ -170,11 +170,6 @@ hoy(){
   if(!abierto())return cab+`<div class="w">${espera()}</div>`;
   const sp=sapoDe(f),ts=tareas(t=>t.fecha===f&&t.id!==sp?.id),pe=dia?[]:tareas(t=>!t.hecha&&t.fecha<H),alta=ts.filter(t=>PESO[t.imp]<2),baja=ts.filter(t=>t.imp==='C'),dele=ts.filter(t=>t.imp==='D'),elim=ts.filter(t=>t.imp==='E'),faltan=alta.some(t=>!t.hecha)||!!(sp&&!sp.hecha),prim=sp&&!sp.hecha?null:siguiente(f),pr=PRINCIPIOS[Math.floor(pd(H)/864e5)%PRINCIPIOS.length];
   const paso=p&&(p.pasos||[]).find(x=>!x.ok),habHoy=habs().filter(x=>!x.formado&&toca(x,H)),hechos=habHoy.filter(x=>(x.dias||[]).includes(H)).length;
-  if(car==='habitos')return banda('Hábitos de hoy',habHoy.length?hechos+' de '+habHoy.length+' hechos':'')+`<div class="w">${habHoy.map(cardHab).join('')||'<p class="s" style="margin-top:22px">Hoy no tenés ningún hábito para hacer.</p>'}<button class="b2" style="margin-top:22px" data-a="ir" data-id="habitos">Ver todos mis hábitos</button></div>`;
-  if(car==='cierre')return banda('Cierre del día','Dos preguntas cortas antes de dormir.')+`<div class="w">
-  <label for="ap">¿Qué aprendí hoy?<span class="s">Irme a dormir más inteligente que cuando me desperté.</span><textarea id="ap" data-dia="aprendi">${h(d.aprendi)}</textarea></label>
-  <label for="pg">¿Cómo avancé hacia mi meta?<textarea id="pg" data-dia="progreso">${h(d.progreso)}</textarea></label>
-  <div class="row" style="margin-top:14px;gap:18px"><button class="b" data-a="cierre">Guardar cierre</button><button class="lk" data-a="ira" data-id="registro">Ver mis cierres</button></div><p class="s" id="cok" role="status" style="margin-top:10px">${cok?.f===hoy()?cok.t:'También se guarda solo mientras escribís.'}</p></div>`;
   if(car==='presente')return banda('Para tener presente')+`<div class="w"><section style="margin-top:14px">
   ${recHoy().map(x=>`<div class="it"><div class="x"><span class="s">${fijado(x.k)?'Tu recordatorio':'Recordatorio de hoy'}</span><br><b>${h(x.t)}</b>${x.r?`<div class="hand">${h(x.r)}</div>`:x.d?`<p>${h(x.d)}</p>`:''}</div></div>`).join('')}
   <div class="it"><div class="x"><span class="s">Principio para practicar</span><br><b>${pr[0]}</b><p>${pr[1]}</p>${pr[2]?`<button class="lk" data-a="${pr[2][0]==='metas'?'nv-obj':'ira'}" data-id="${pr[2][0]}">${pr[2][1]}</button>`:''}</div></div>
@@ -192,11 +187,14 @@ hoy(){
   ${dele.length?`<details open><summary>Para delegar (${dele.length})</summary>${dele.map(tarea).join('')}</details>`:''}
   ${elim.length?`<details open><summary>Para eliminar (${elim.length})</summary>${elim.map(tarea).join('')}<button class="lk" data-a="limpiar" data-id="${f}">Eliminar todas</button></details>`:''}
   <div class="row" style="margin-top:14px"><button class="b" data-a="nv-tarea">Agregar tarea</button><button class="b2" data-a="ir" data-id="agenda">Ver calendario</button>${!dia&&prim?`<button class="b2" data-a="reloj" data-n="10" data-id="${h(prim.texto)}">10 minutos con la primera</button>`:''}</div></section>
+  ${!dia&&habHoy.length?`<section><div class="row sp"><h2>Mis hábitos de hoy</h2><span class="s">${hechos} de ${habHoy.length}</span></div>${habHoy.map(x=>{const n=rachaH(x);return `<div class="it"><button class="ck" data-a="hab" data-id="${x.id}" data-f="${H}" aria-pressed="${(x.dias||[]).includes(H)}" aria-label="Marcar ${h(x.texto)}"></button><button class="x" data-a="abrir" data-id="habitos/h-${x.id}"><b>${h(x.texto)}</b><div class="s">${[cuando(x)&&h(cuando(x)),n?'racha de '+dias(n):'hoy arranca tu racha'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())}</div></button></div>`}).join('')}</section>`:''}
+  <section><h2>Mi meta principal</h2>${p?cardMeta(p):'<p class="s" style="margin:6px 0 12px">Elegí la que más cambiaría tu vida.</p><button class="b2" data-a="ir" data-id="metas">Ir a mis metas</button>'}</section>
   <section>${cardPreg(1)}</section>
-  <section><h2>Mis carpetas de hoy</h2>${fichas([['hoy/habitos','Hábitos de hoy',habHoy.length?hechos+' de '+habHoy.length+' hechos':'Ninguno para hoy'],
-   p?['metas/m-'+p.id,'Mi meta principal',h(p.texto)]:['metas','Mi meta principal','Todavía sin elegir','ir'],
-   ['hoy/cierre','Cierre del día',d.aprendi||d.progreso?'Ya escribiste hoy':'Sin escribir'],['hoy/presente','Para tener presente',h(recHoy()[0].t)],
-   ['hoy/freno','¿Qué te está frenando?','Bronca, miedo, ganas de patear'],['hoy/ajustes','Copia y ajustes',INST?'Guardar mis notas':'Colores y celular']])}</section></div>`;
+  <section><h2>Cierre del día</h2>
+  <label for="ap">¿Qué aprendí hoy?<span class="s">Irme a dormir más inteligente que cuando me desperté.</span><textarea id="ap" data-dia="aprendi">${h(d.aprendi)}</textarea></label>
+  <label for="pg">¿Cómo avancé hacia mi meta?<textarea id="pg" data-dia="progreso">${h(d.progreso)}</textarea></label>
+  <div class="row" style="margin-top:14px;gap:18px"><button class="b" data-a="cierre">Guardar cierre</button><button class="lk" data-a="ira" data-id="registro">Ver mis cierres</button></div><p class="s" id="cok" role="status" style="margin-top:10px">${cok?.f===hoy()?cok.t:'También se guarda solo mientras escribís.'}</p></section>
+  <section>${fichas([['hoy/presente','Para tener presente',h(recHoy()[0].t)],['hoy/freno','¿Qué te está frenando?','Bronca, miedo, ganas de patear'],['hoy/ajustes','Copia y ajustes',INST?'Guardar mis notas y colores':'Colores y celular']])}</section></div>`;
 },
 metas(){
   const id=car.slice(2),ms=metas(),act=ms.filter(x=>!x.lograda),log=ms.filter(x=>x.lograda),p=principal(),c=S.config.plan||{},os=objs(),oa=os.filter(x=>!x.logrado),ol=os.filter(x=>x.logrado);
@@ -208,7 +206,7 @@ metas(){
   return banda(ob?'Mis objetivos':'Mis metas',ob?'Hacia dónde vas: lo grande que querés para tu vida.':'El resultado concreto, con fecha, que te acerca a tu objetivo.')+`<div class="w"><div class="seg" style="margin-top:18px">${[['objetivos','Objetivos'],['metas','Metas']].map(([k,t])=>`<button data-a="vista" data-id="${k}" aria-pressed="${k===vista}">${t}</button>`).join('')}</div>${espera()}
   ${abierto()?`<section style="margin-top:20px"><div class="row sp"><strong>${ob?(oa.length===1?'1 objetivo':oa.length+' objetivos'):act.length+' de 10 escritas'}</strong><button class="b" data-a="${ob?'nv-obj':'nv-meta'}">${ob?'Agregar objetivo':'Agregar meta'}</button></div>
   ${ob?oa.map(cardObj).join('')||'<p class="s" style="padding:14px 0">Empezá por uno. ¿Qué es lo que realmente querés?</p>':act.map(cardMeta).join('')||'<p class="s" style="padding:14px 0">Escribí la primera. Que sea tan clara que un chico de seis años la entienda.</p>'}</section>
-  <section><h2>Más carpetas</h2>${fichas([['metas/plan','Mi plan personal',PLAN.filter(x=>c[x[0]]).length+' de '+PLAN.length+' respuestas'],['metas/logros','Lo que ya logré',n===1?'1 logro':n+' logros'],!ob&&act.length>1&&['clave',p?'Cambiar mi meta principal':'Elegir mi meta principal','La pregunta clave','clave']])}</section>`:''}</div>`;
+  <section>${fichas([['metas/plan','Mi plan personal',PLAN.filter(x=>c[x[0]]).length+' de '+PLAN.length+' respuestas'],['metas/logros','Lo que ya logré',n===1?'1 logro':n+' logros'],!ob&&act.length>1&&['clave',p?'Cambiar mi meta principal':'Elegir mi meta principal','La pregunta clave','clave']])}</section>`:''}</div>`;
 },
 habitos(){
   const id=car.slice(2),hs=habs(),act=hs.filter(x=>!x.formado),fin=hs.filter(x=>x.formado),H=hoy(),nuevo=act.find(x=>(x.dias||[]).length<30);
@@ -217,11 +215,11 @@ habitos(){
   ${HABITOS.map((c,i)=>`<details data-k="hc${i}"><summary>${c[0]}</summary>${c[1].map((x,j)=>`<div class="it"><div class="x"><b>${x[0]}</b><div class="s">Empezás con: ${x[2].charAt(0).toLowerCase()+x[2].slice(1)}</div></div><button class="lk" data-a="nv-hab" data-id="${i}-${j}" aria-label="Elegir ${x[0]}">Elegir</button></div>`).join('')}</details>`).join('')}</div>`;
   if(car==='como')return banda('Cómo se forma un hábito')+`<div class="w"><ol class="guia" style="margin-top:22px;gap:14px"><li><b>Elegí uno solo.</b> Si querés cambiar todo junto, no cambia nada.</li><li><b>Pegalo a algo que ya hacés.</b> “Después del café, leo.”</li><li><b>Hacelo tan chico que no puedas decir que no.</b> Dos minutos alcanzan para empezar.</li><li><b>Dejá todo preparado.</b> Lo que está a mano, se hace.</li><li><b>No faltes dos veces seguidas.</b> Un día se le escapa a cualquiera.</li><li><b>Festejá cada vez.</b> Marcalo y date un premio.</li></ol><p class="s" style="margin-top:18px">Con ideas de Brian Tracy y de Hábitos atómicos, de James Clear.</p></div>`;
   if(car==='logros')return banda('Hábitos logrados','Ya son parte de vos.')+`<div class="w">${espera()}${fin.map(cardHab).join('')||'<p class="s" style="margin-top:22px">Cuando llegues a 30 días con uno, lo vas a poder guardar acá.</p>'}</div>`;
-  return banda('Mis hábitos','Tocá uno para abrir su carpeta.')+`<div class="w">${espera()}${abierto()?`${act.map(cardHab).join('')||'<p class="s" style="margin-top:22px">Todavía no sumaste ninguno. Empezá por uno solo, chiquito y fácil.</p>'}
-  <section><h2>Más carpetas</h2>${fichas([['habitos/sumar','Sumar un hábito','Ideas listas o el tuyo'],['habitos/como','Cómo se forma un hábito','Seis reglas simples'],['habitos/logros','Hábitos logrados',fin.length===1?'1 hábito':fin.length+' hábitos']])}</section>`:''}</div>`;
+  return banda('Mis hábitos','Tocá uno para ver todo lo suyo.')+`<div class="w">${espera()}${abierto()?`<div class="row sp" style="margin-top:20px"><strong>${act.length===1?'1 hábito':act.length+' hábitos'}</strong><button class="b" data-a="abrir" data-id="habitos/sumar">Sumar un hábito</button></div>${act.map(cardHab).join('')||'<p class="s" style="margin-top:22px">Todavía no sumaste ninguno. Empezá por uno solo, chiquito y fácil.</p>'}
+  <section>${fichas([['habitos/como','Cómo se forma un hábito','Seis reglas simples'],['habitos/logros','Hábitos logrados',fin.length===1?'1 hábito':fin.length+' hábitos']])}</section>`:''}</div>`;
 },
-mente(){const n=Object.values(S.registro).filter(x=>x.tipo==='pregunta').length;
-  return banda('Mente','Para pensar, recordar y tomar envión.')+`<div class="w">${espera()}<section style="margin-top:22px">${fichas([['preguntas','Preguntas para reflexionar','La del día y más por tema','ir'],['preguntas/respuestas','Mis respuestas',n===1?'1 respuesta':n+' respuestas'],['recordar','Recordatorios','Lo que no te podés olvidar','ir'],['frases','Frases','Biblia, libros y las tuyas','ir'],['libro/habla','Habla menos, actúa más','Lo que resaltaste'],['libro/sapo','Tragate ese sapo','Los 21 principios'],['libro/registro','Mi registro','Tus cierres y lo que te frenó']])}</section></div>`;
+mente(){
+  return banda('Mente','Para pensar, recordar y tomar envión.')+`<div class="w">${espera()}<section style="margin-top:22px">${fichas([['preguntas','Preguntas para reflexionar','La del día y más por tema','ir'],['recordar','Recordatorios','Lo que no te podés olvidar','ir'],['frases','Frases','Biblia, libros y las tuyas','ir'],['libro/habla','Habla menos, actúa más','Lo que resaltaste'],['libro/sapo','Tragate ese sapo','Los 21 principios'],['libro/registro','Mi registro','Tus cierres y lo que te frenó']])}</section></div>`;
 },
 agenda(){
   const H=hoy(),a=pd(mes),hueco=(a.getDay()+6)%7,ini=mas(mes,-hueco),filas=Math.ceil((hueco+new Date(a.getFullYear(),a.getMonth()+1,0).getDate())/7),porDia={},ven={};
@@ -326,7 +324,7 @@ function pinta(){
 // Un cambio que llega de afuera nunca pisa el campo donde se está escribiendo
 function luego(){clearTimeout(tm);tm=setTimeout(()=>{if(m.contains(document.activeElement)&&document.activeElement.matches('textarea,input')){tm=setTimeout(luego,1000);return}if(pend.size)return luego();pinta()},300)}
 m.addEventListener('focusout',luego);
-const FIJAS={hoy:['habitos','cierre','presente','freno','ajustes'],metas:['plan','logros'],habitos:['sumar','como','logros'],preguntas:['respuestas'],libro:['habla','sapo','registro']};
+const FIJAS={hoy:['presente','freno','ajustes'],metas:['plan','logros'],habitos:['sumar','como','logros'],preguntas:['respuestas'],libro:['habla','sapo','registro']};
 function leer(x){let[t,c='']=String(x).split('/');if(!V[t])t='hoy';if(!FIJAS[t]?.includes(c)&&!(t==='metas'&&/^[mo]-[\w-]+$/.test(c))&&!(t==='habitos'&&/^h-[\w-]+$/.test(c)))c='';if(t==='libro'&&!c)c='habla';return[t,c]}
 function va(x,{sinHash,y=0}={}){soltar();alto[ruta()]=scrollY;[tab,car]=leer(x);if(car.startsWith('o-'))vista='objetivos';if(car.startsWith('m-')&&!pila.some(q=>q.startsWith('metas/o-')))vista='metas';const k='#'+ruta();if(!sinHash&&location.hash!==k)location.hash=k;pinta();scrollTo(0,y)}
 function ir(t){if(enHub(t))pila=['mente'];else pila=[];va(t)}
@@ -394,7 +392,7 @@ const HOJAS={
   +P('Adelantate al problema','Decidilo ahora y no lo vas a tener que pensar en el momento.',campo('obst','¿Qué te puede frenar?',x.obst)+campo('plan','Si pasa eso, ¿qué vas a hacer?',x.plan))
   +P('Premio y compromiso','Lo que se festeja, se repite.',campo('premio','¿Cómo te vas a premiar?',x.premio,'Algo chico cada semana, o algo lindo al llegar a los 30 días.')+campo('promesa','¿A quién se lo vas a prometer?',x.promesa)+(id?'':'<div class="av" id="resu"></div>')),
   ok(d){const k=['texto','porque','como','cuando','lugar','hora','mini','prep','obst','plan','premio','promesa'],s=[0,1,2,3,4,5,6].filter(i=>d['sem'+i]);
-   const nv=id||nid();guardar('habitos',nv,{inicio:hoy(),dias:[],...S.habitos[id],...Object.fromEntries(k.map(c=>[c,(d[c]||'').trim()])),sem:s.length===7?[]:s});if(!id){aviso('Listo. Esta es su carpeta.');ir('habitos');abrir('habitos/h-'+nv)}},borra:id&&(()=>guardar('habitos',id,null))}},
+   const nv=id||nid();guardar('habitos',nv,{inicio:hoy(),dias:[],...S.habitos[id],...Object.fromEntries(k.map(c=>[c,(d[c]||'').trim()])),sem:s.length===7?[]:s});if(!id){aviso('Listo. Ya lo tenés en Hoy.');ir('habitos');abrir('habitos/h-'+nv)}},borra:id&&(()=>guardar('habitos',id,null))}},
  pregunta(q,id){const x=S.registro[id],an=respDe(q).find(y=>y.id!==id);return{t:h(q),c:(an?`<div class="av"><b>El ${h(lindo(an.f))} respondiste:</b><br><span style="white-space:pre-line;overflow-wrap:anywhere">${h(an.a)}</span></div>`:'')+area('resp','Mi respuesta','Escribí sin corregirte.'),llena:{resp:x?.r[0][1]||''},
   ok(d){const v=d.resp.trim();if(!v){aviso('Escribí algo primero');return false}Promise.resolve(guardar('registro',id||nid(),{tipo:'pregunta',fecha:hoy(),...x,r:[[q,v]]})).then(o=>o&&aviso('Respuesta guardada'))},borra:x&&(()=>guardar('registro',id,null))}},
  recordatorio(id){const x=S.recordatorios[id]||{};return{t:id?'Editar recordatorio':'Nuevo recordatorio',c:campo('texto','¿Qué no te querés olvidar?',x.texto,'','required maxlength="160"')+area('detalle','Algo más, si querés'),llena:{detalle:x.detalle||''},
