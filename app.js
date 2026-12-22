@@ -66,11 +66,26 @@ setInterval(tema,60000);
 // INST: versión instalable, sin cuenta; todo queda en el teléfono
 const INST=!!window.INSTALABLE, enPantalla=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const copiaTxt=()=>JSON.stringify({app:'ham',version:1,fecha:hoy(),datos:S});
+// La copia legible que va a la app Notas del iPhone
+function notaTxt(){
+  const H=hoy(),L=[],sec=(t,l)=>{if(l.length)L.push('',t.toUpperCase(),...l)},hace=f=>f>mas(H,-7)&&f<=H;
+  L.push('Frog, '+pd(H).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}));
+  sec('Mis objetivos',objs().filter(x=>!x.logrado).map(x=>'• '+x.texto+(x.limite?' (para el '+lindo(x.limite)+')':'')));
+  sec('Mis metas',metas().filter(x=>!x.lograda).flatMap(x=>['• '+x.texto+(x.limite?' (para el '+lindo(x.limite)+')':''),...(x.pasos||[]).map(p=>'   '+(p.ok?'✓ ':'– ')+p.t)]));
+  sec('Lo que tengo que hacer',tareas(t=>!t.hecha&&PESO[t.imp]<4).sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0).map(t=>'• '+lindo(t.fecha)+(t.hora?' a las '+t.hora:'')+': '+t.texto));
+  sec('Mis hábitos',habs().filter(x=>!x.formado).map(x=>'• '+x.texto+': '+(x.dias||[]).length+' de 30 días'));
+  sec('Lo que hice esta semana',tareas(t=>t.hecha&&hace(t.fecha)).map(t=>'✓ '+t.texto));
+  sec('Mis cierres de la semana',Object.values(S.dias).filter(d=>hace(d.fecha)&&(d.aprendi||d.progreso)).sort((a,b)=>a.fecha<b.fecha?-1:1).flatMap(d=>['• '+lindo(d.fecha),...(d.aprendi?['   Aprendí: '+d.aprendi]:[]),...(d.progreso?['   Avancé: '+d.progreso]:[])]));
+  sec('Mis reflexiones de la semana',Object.values(S.registro).filter(x=>x.tipo==='pregunta'&&hace(x.fecha)&&x.r?.[0]).map(x=>'• '+x.r[0][0]+'\n   '+x.r[0][1]));
+  return L.join('\n');
+}
+const ATAJO='shortcuts://run-shortcut?name=Frog%20copia';
+const paqueteTxt=()=>JSON.stringify({archivo:'Frog '+hoy()+'.txt',copia:copiaTxt(),nota:notaTxt()});
 const hayNotas=()=>COLS.some(c=>Object.keys(S[c]).length);
 const FECHA=/^\d{4}-\d{2}-\d{2}$/;
 // Suma lo de la copia a lo que ya hay; si algo está en los dos lados, queda lo de la copia
 function recuperar(txt){
-  let d;try{d=JSON.parse(txt)}catch{return -1}
+  let d;try{d=JSON.parse(txt);if(typeof d?.copia==='string')d=JSON.parse(d.copia)}catch{return -1}
   if(d?.app!=='ham'||!d.datos||typeof d.datos!=='object')return -1;
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),pide=['tareas','dias','registro'],antes=JSON.stringify(S);let n=0;
   for(const c of COLS)for(const[id,x]of Object.entries(obj(d.datos[c])?d.datos[c]:{})){
@@ -261,7 +276,7 @@ function verObjs(){const os=objs(),act=os.filter(x=>!x.logrado),log=os.filter(x=
   ${log.length?`<details open><summary>Objetivos cumplidos (${log.length})</summary>${log.map(x=>`<div class="it"><div class="x"><mark>${h(x.texto)}</mark><div class="s">${h(lindo(x.logrado))}</div></div><button class="lk" data-a="cumplido" data-id="${x.id}">Reabrir</button></div>`).join('')}</details>`:''}</section>`}
 function avisoInst(){if(!INST)return'';
   if(!enPantalla())return`<div class="av"><b>Primero agregala a tu pantalla de inicio.</b> Lo que anotes acá, en el navegador, no pasa solo a la app.<br><button class="lk" data-a="instalar">Ver cómo</button></div>`;
-  const c=ls.get('ham-copia','');return hayNotas()&&(!c||entre(c,hoy())>=14)?`<div class="av">${c?'Tu última copia es del '+h(lindo(c))+'.':'Todavía no guardaste una copia de tus notas.'} Viven sólo en este teléfono.<br><button class="lk" data-a="notas">Guardar una copia</button></div>`:''}
+  const c=ls.get('ham-copia','');return hayNotas()&&(!c||entre(c,hoy())>=7)?`<div class="av"><b>Toca la copia de la semana.</b> ${c?'Tu última copia es del '+h(lindo(c))+'.':'Todavía no guardaste una copia de tus notas.'} Viven sólo en este teléfono.<br><button class="b" style="margin-top:10px" data-a="${ls.get('ham-atajo',0)?'semanal':'notas'}">Guardar mi copia</button></div>`:''}
 function espera(){return estado==='local'?(window.claude?'<p class="av">Ahora se está guardando sólo en este dispositivo. Entrá con tu cuenta de Claude para tener todo en el celular y la compu.</p>':''):abierto()?'':`<p class="av">${{cargando:'Cargando lo tuyo…',lento:'Está tardando en conectar. Sigo intentando.',error:'No se pudo conectar con tus datos. Cerrá la app y volvé a abrirla.'}[estado]}</p>`}
 
 let ultimo='';const clave=d=>d.dataset.k||d.querySelector('summary').textContent.replace(/\d+/g,'');
@@ -304,9 +319,12 @@ const FR={
  procrastino:{t:'¿Qué me detiene?',n:[]}};
 const LINK='https://claude.ai/artifact/JUL7Q6EuKwLK3f7aj8S7uF';
 const HOJAS={
- notas(){return INST?{t:'Copia de mis notas',b:'Listo',ok(){},c:`<p style="margin-top:8px">Tus notas están sólo en este teléfono. Guardá una copia cada tanto en Archivos o en iCloud.</p><button type="button" class="b" style="width:100%;margin-top:14px" data-a="exportar">Guardar una copia</button>
+ notas(){return INST?{t:'Copia de mis notas',b:'Listo',ok(){},c:`${ls.get('ham-atajo',0)?`<p style="margin-top:8px">Guarda todo en iCloud Drive y crea una nota en Notas.</p><button type="button" class="b" style="width:100%;margin-top:14px" data-a="semanal">Guardar mi copia</button><button type="button" class="lk" data-a="sin-atajo">Volver a instalar el atajo</button>`
+  :`<h3 style="margin-top:14px">iCloud y Notas con un toque</h3><p class="s" style="margin-top:4px">Se prepara una sola vez, con internet.</p><ol class="guia"><li>Tocá <a href="frog-copia.shortcut" target="_blank" rel="noopener">Bajar el atajo</a>, abrilo y elegí “Agregar atajo”.</li><li>No le cambies el nombre: tiene que llamarse “Frog copia”.</li><li>Volvé acá y tocá el botón.</li></ol><button type="button" class="b" style="width:100%;margin-top:14px" data-a="con-atajo">Ya agregué el atajo</button>`}
+  <h3 style="margin-top:28px">Guardar un archivo a mano</h3><button type="button" class="b2" style="width:100%;margin-top:10px" data-a="exportar">Elegir dónde guardarla</button>
   <h3 style="margin-top:28px">Traer una copia</h3><p class="s" style="margin-top:4px">Se suma a lo que ya tenés. Si algo está repetido, queda lo de la copia.</p><label for="cpf">Elegí el archivo<input type="file" id="cpf" accept=".json,.txt,application/json,text/plain"></label><label for="cpt">O pegá acá lo que copiaste de la otra app<textarea id="cpt" autocapitalize="off" autocorrect="off" spellcheck="false" style="max-height:120px;field-sizing:fixed"></textarea></label><button type="button" class="b2" style="width:100%;margin-top:14px" data-a="importar">Traer mis notas</button>`}
  :{t:'Pasar mis notas',b:'Listo',ok(){},c:`<ol class="guia" style="margin-top:14px"><li>Tocá el botón de abajo para copiar todo lo que anotaste.</li><li>Si todavía no la instalaste, abrí en Safari <a href="https://remediosancestrales.github.io/mi-sapo/" target="_blank" rel="noopener" style="overflow-wrap:anywhere">remediosancestrales.github.io/mi-sapo</a>, tocá Compartir y “Agregar a inicio”.</li><li>Abrila desde el sapo de tu pantalla de inicio.</li><li>En Hoy, abajo de todo, tocá “Copia de mis notas”.</li><li>Pegalo en el cuadro y tocá “Traer mis notas”.</li></ol><button type="button" class="b" style="width:100%;margin-top:18px" data-a="exportar">Copiar mis notas</button><p class="s" style="margin-top:12px">Acá no se borra nada. Desde ese momento, cada app sigue por su lado.</p>`}},
+ semanal(){return{t:'¿Se guardó la copia?',b:'Sí, se guardó',c:`<p style="margin-top:8px">El atajo “Frog copia” tiene que avisarte cuando termina. La primera vez, el iPhone te va a pedir permisos: tocá Permitir.</p><p class="s" style="margin-top:12px">Si no se abrió, <a href="${ATAJO}">abrí el atajo desde acá</a>. Si dice que no existe, cancelá y volvé a instalarlo desde “Copia de mis notas”.</p>`,ok(){ls.set('ham-copia',hoy());aviso('Listo. La próxima, en una semana.')}}},
  instalar(){if(INST)return{t:'Agregar a mi pantalla de inicio',b:'Listo',ok(){},c:`<img class="logo" src="logo-sapo.png" alt="Logo: un sapo celeste sobre fondo negro" width="150" height="150"><h3 style="margin-top:20px">iPhone</h3><ol class="guia"><li>Abrí esta página en Safari.</li><li>Tocá Compartir, el cuadrado con la flecha hacia arriba.</li><li>Elegí “Agregar a inicio” y tocá Agregar.</li><li>Entrá desde el sapo una vez con internet. Después funciona sin conexión.</li></ol><h3 style="margin-top:20px">Android</h3><ol class="guia"><li>Abrila en Chrome, tocá el menú ⋮ y elegí “Instalar app” o “Agregar a la pantalla principal”.</li></ol>`};return{t:'Poner la app en mi celular',b:'Listo',ok(){},c:`<img class="logo" src="logo-sapo.png" alt="Logo: un sapo celeste sobre fondo negro" width="150" height="150"><p class="s" style="text-align:center">Mantené el dedo sobre el sapo para guardar la imagen.</p>
   <button type="button" class="b2" style="width:100%;margin-top:14px" data-a="copiar">Copiar el link de la app</button>
   <h3 style="margin-top:24px">iPhone</h3><ol class="guia"><li>Guardá la imagen del sapo en Fotos y copiá el link.</li><li>Abrí la app Atajos, tocá + y agregá la acción “Abrir URL”. Pegá el link ahí.</li><li>Tocá el nombre del atajo, arriba, y elegí “Agregar a pantalla de inicio”.</li><li>Tocá el ícono, elegí la foto del sapo, ponele nombre y tocá Agregar.</li></ol>
@@ -383,6 +401,10 @@ const A={
  'paso-hoy'(d){const x=S.metas[d.id],t=x.pasos[d.n].t;if(tareas(y=>!y.hecha&&y.metaId===d.id&&y.pasoDe===t).length)return aviso('Ya está en tu lista');guardar('tareas',nid(),{texto:t,imp:x.imp,fecha:hoy(),hecha:false,metaId:d.id,pasoDe:t,premio:'',promesa:''});aviso('Agregado a tu lista de hoy')},
  mes(d){mes=masM(mes,+d.n);pinta()}, dsel(d){sel=d.id;mes=sel.slice(0,8)+'01';pinta();const f=$('rap').getBoundingClientRect();if(f.top<0||f.top>innerHeight-280)$('rap').previousElementSibling.scrollIntoView({block:'start'})},
  notas:()=>abre('notas'),
+ 'con-atajo'(){ls.set('ham-atajo',1);abre('notas')},'sin-atajo'(){ls.set('ham-atajo',0);abre('notas')},
+ async semanal(){soltar();if(!hayNotas())return aviso('Todavía no hay nada para guardar');
+  try{await navigator.clipboard.writeText(paqueteTxt())}catch{return aviso('No se pudo copiar. Probá de nuevo.')}
+  abre('semanal');location.href=ATAJO},
  async exportar(d,b){soltar();const t=copiaTxt(),n='frog-'+hoy()+'.json';
   if(!INST){try{await navigator.clipboard.writeText(t);b.textContent='Copiado. Ahora pegalo en la otra app'}catch{const a=document.createElement('textarea');a.readOnly=true;a.value=t;a.setAttribute('aria-label','Mis notas para copiar');b.replaceWith(a);a.focus();a.select();aviso('Copiá este texto a mano')}return}
   const f=new File([t],n,{type:'application/json'});
@@ -425,6 +447,8 @@ function arranca(d){
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{soltar();return{tab,bor,sel,hoja:hoja&&{p:hoja.p,a:hoja.a.map(x=>x??null),v:Object.fromEntries([...dlg.querySelectorAll('[id]')].filter(e=>e.matches('input,textarea,select')).map(e=>[e.id,/radio|checkbox/.test(e.type)?e.checked:e.value]))}}});
+// Cuando llega una versión nueva, se pone sola si no hay nada a medio escribir
+if(INST&&navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hoja&&!bor.t&&!pend.size)location.reload()});
 conectar();
 hot?.ready?hot.ready(arranca):arranca(hot?.data);
 }
